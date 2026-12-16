@@ -6,9 +6,9 @@ let catchCount = 0;
 
 // 浮標與魚群視覺變數
 let bobberX, bobberY;
-let targetBobberY;
 let biteTimer = 0;
 let biteDeadline = 0;
+let lastActionTime = 0; // 防止拉竿餘震直接觸發下一次拋竿
 let fishes = [];
 let ripples = [];
 
@@ -36,25 +36,23 @@ function setup() {
 
     startBtn.addEventListener("click", requestAccess);
 
-    // 降低搖晃觸發門檻，讓甩竿與拉竿更靈敏
+    // 設定搖晃觸發門檻
     setShakeThreshold(25);
 
     bobberX = width / 2;
-    bobberY = height * 0.55;
-    targetBobberY = bobberY;
+    bobberY = height * 0.5;
 
-    // 初始化背景游動的魚影
-    for (let i = 0; i < 6; i++) {
+    // 初始化全畫面游動的魚影
+    for (let i = 0; i < 10; i++) {
         fishes.push({
             x: random(width),
-            y: random(height * 0.45, height * 0.85),
-            speed: random(0.5, 1.8) * (random() > 0.5 ? 1 : -1),
-            size: random(25, 50)
+            y: random(height * 0.1, height * 0.85),
+            speed: random(0.6, 2.0) * (random() > 0.5 ? 1 : -1),
+            size: random(25, 55)
         });
     }
 }
 
-// 保留原本的跨平台感測器權限取得邏輯
 function requestAccess() {
     if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
         DeviceOrientationEvent.requestPermission()
@@ -78,7 +76,7 @@ function activateGame() {
 }
 
 function draw() {
-    drawOceanBackground();
+    drawFullOceanBackground();
 
     if (!permissionGranted) return;
 
@@ -88,27 +86,24 @@ function draw() {
     drawFishingRodAndBobber();
 }
 
-// 繪製海洋漸層與波浪
-function drawOceanBackground() {
-    background(11, 37, 69);
-    noStroke();
-    fill(19, 64, 116);
-    rect(0, height * 0.35, width, height * 0.65);
+// 滿版水域背景與動態水波紋
+function drawFullOceanBackground() {
+    background(14, 52, 96);
 
-    // 水面波光
-    stroke(141, 153, 174, 60);
+    // 畫出分布整個畫面的水面波光
+    stroke(168, 218, 220, 45);
     strokeWeight(2);
-    for (let y = height * 0.4; y < height; y += 60) {
-        let offset = sin(frameCount * 0.03 + y) * 20;
-        line(width * 0.1 + offset, y, width * 0.4 + offset, y);
-        line(width * 0.6 - offset, y + 25, width * 0.9 - offset, y + 25);
+    for (let y = 50; y < height; y += 65) {
+        let offset = sin(frameCount * 0.025 + y * 0.05) * 25;
+        line(width * 0.08 + offset, y, width * 0.38 + offset, y);
+        line(width * 0.58 - offset, y + 30, width * 0.92 - offset, y + 30);
     }
 }
 
-// 背景水底魚影
+// 水底游動的魚影
 function updateAndDrawFishes() {
     noStroke();
-    fill(8, 28, 52, 140);
+    fill(7, 29, 54, 130);
     for (let f of fishes) {
         f.x += f.speed;
         if (f.x > width + 60) f.x = -60;
@@ -123,7 +118,7 @@ function updateAndDrawFishes() {
     }
 }
 
-// 水面漣漪特效
+// 水面擴散漣漪
 function updateAndDrawRipples() {
     noFill();
     for (let i = ripples.length - 1; i >= 0; i--) {
@@ -131,17 +126,17 @@ function updateAndDrawRipples() {
         stroke(255, 255, 255, r.alpha);
         strokeWeight(2);
         ellipse(r.x, r.y, r.radius * 2, r.radius * 0.8);
-        r.radius += 1.8;
-        r.alpha -= 4;
+        r.radius += 2.0;
+        r.alpha -= 3.5;
         if (r.alpha <= 0) ripples.splice(i, 1);
     }
 }
 
 function updateGameLogic() {
-    // 允許玩家微幅左右傾斜手機控制浮標位置
+    // 允許玩家左右傾斜手機微調浮標位置
     if (gameState === "WAITING" || gameState === "BITING") {
-        let tiltX = map(constrain(rotationY, -30, 30), -30, 30, -3, 3);
-        bobberX = constrain(bobberX + tiltX, 50, width - 50);
+        let tiltX = map(constrain(rotationY, -30, 30), -30, 30, -3.5, 3.5);
+        bobberX = constrain(bobberX + tiltX, 40, width - 40);
     }
 
     // 等待魚咬鉤倒數
@@ -151,7 +146,6 @@ function updateGameLogic() {
         statusText.innerText = "🐟 魚咬鉤了！快向上用力拉竿！";
         statusText.style.color = "#ffd166";
 
-        // 觸發手機震動提示（支援 Android 與部分瀏覽器）
         if (navigator.vibrate) {
             navigator.vibrate([200, 100, 200]);
         }
@@ -164,54 +158,77 @@ function updateGameLogic() {
         }
         if (millis() > biteDeadline) {
             gameState = "IDLE";
-            statusText.innerText = "💨 哎呀，魚跑掉了！再甩一次竿吧";
+            lastActionTime = millis();
+            statusText.innerText = "💨 魚跑掉了！請再次適度揮動手機「甩竿」";
             statusText.style.color = "#ff6b6b";
         }
     }
 }
 
 function drawFishingRodAndBobber() {
+    // 只有在「等待上鉤」與「咬鉤中」才顯示浮標，收竿後浮標收回
     if (gameState === "IDLE" || gameState === "CAUGHT") return;
 
-    // 計算浮標上下浮動
     let floatOffset = sin(frameCount * 0.08) * 4;
     if (gameState === "BITING") {
         floatOffset = sin(frameCount * 0.5) * 12 + 15; // 咬鉤時劇烈下沉抖動
     }
     let currentY = bobberY + floatOffset;
 
-    // 畫釣魚線（從螢幕底部中央連到浮標）
-    stroke(255, 255, 255, 180);
+    // 釣魚線
+    stroke(255, 255, 255, 190);
     strokeWeight(1.5);
     line(width / 2, height, bobberX, currentY - 12);
 
-    // 畫紅白浮標
+    // 紅白浮標
     noStroke();
-    fill(230, 57, 70); // 上半紅色
+    fill(230, 57, 70);
     arc(bobberX, currentY, 24, 24, PI, 0);
-    fill(241, 250, 238); // 下半白色
+    fill(241, 250, 238);
     arc(bobberX, currentY, 24, 24, 0, PI);
 }
 
-// 核心互動：透過搖晃/揮動手機觸發「拋竿」與「拉竿」
+// 核心互動：甩竿與拉竿
 function deviceShaken() {
     if (!permissionGranted) return;
 
+    // 0.8 秒冷卻時間，避免拉竿收魚時的餘震直接觸發下一次拋竿
+    if (millis() - lastActionTime < 800) return;
+
+    // 計算當前揮動手機的瞬時總力道（加速度變化量）
+    let shakeForce = abs(accelerationX - pAccelerationX) +
+        abs(accelerationY - pAccelerationY) +
+        abs(accelerationZ - pAccelerationZ);
+
     if (gameState === "IDLE" || gameState === "CAUGHT") {
-        // 動作 1：甩竿入水
+        lastActionTime = millis();
         catchResult.classList.add("hidden");
+
+        // 判斷是否丟太大力（力道超過 65 判定為過猛失敗，可依手感微調此數值）
+        if (shakeForce > 65) {
+            gameState = "IDLE";
+            statusText.innerText = "💥 丟太大力，釣線斷掉啦！請輕一點重新甩竿";
+            statusText.style.color = "#ff6b6b";
+            if (navigator.vibrate) {
+                navigator.vibrate(400); // 長震動提示失敗
+            }
+            return;
+        }
+
+        // 力道適中：成功甩竿入水
         gameState = "WAITING";
-        bobberX = width / 2 + random(-60, 60);
-        bobberY = height * random(0.45, 0.65);
+        bobberX = width / 2 + random(-width * 0.25, width * 0.25);
+        bobberY = height * random(0.22, 0.72);
         ripples.push({ x: bobberX, y: bobberY, radius: 10, alpha: 255 });
 
-        // 隨機 2 ~ 5 秒後魚會上鉤
-        biteTimer = millis() + random(2000, 5000);
-        statusText.innerText = "浮標已入水，左右傾斜微調，靜待魚上鉤...";
+        // 拉長等待時間：隨機 5 ~ 12 秒後魚才会上鉤
+        biteTimer = millis() + random(5000, 12000);
+        statusText.innerText = "浮標已入水，左右傾斜微調，耐心等待魚上鉤...";
         statusText.style.color = "#ffffff";
 
     } else if (gameState === "BITING") {
-        // 動作 2：成功拉竿起魚
+        // 成功拉竿起魚（收竿）
+        lastActionTime = millis();
         gameState = "CAUGHT";
         catchCount++;
         scoreText.innerText = `漁獲：${catchCount} 條`;
@@ -220,7 +237,7 @@ function deviceShaken() {
         catchResult.innerHTML = `🎉 釣到了！<br><span style="color:${caught.color}; font-size:24px;">${caught.name}</span><br><small>體長：${caught.size}</small>`;
         catchResult.classList.remove("hidden");
 
-        statusText.innerText = "再次甩動手機繼續釣魚！";
+        statusText.innerText = "收竿完成！請再次甩動手機拋竿";
         statusText.style.color = "#a8dadc";
     }
 }
