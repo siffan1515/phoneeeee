@@ -1,0 +1,77 @@
+/* 網頁基本設定 */
+html,
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    /* 隱藏捲軸，避免手機滑動畫面 */
+    background-color: #1e1e28;
+    /* 深色背景 */
+    font-family: sans-serif;
+}
+
+canvas {
+    display: block;
+}
+
+/* 覆蓋在畫布上方的介面層 */
+.ui-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* 讓滑鼠與觸控可以穿透到下方的畫布 */
+}
+
+/* 左上角啟動按鈕 */
+.sensor-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 16px;
+    padding: 10px 15px;
+    color: white;
+    background-color: #3a3a52;
+    border: 1px solid white;
+    border-radius: 8px;
+    cursor: pointer;
+    pointer-events: auto;
+    /* 按鈕本身要可以被點擊 */
+}
+
+.sensor-btn:hover {
+    background-color: #4c4c6b;
+}
+
+/* 畫面中央的授權提示文字 */
+.prompt-text {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 18px;
+    color: white;
+    transform: translateY(-50%);
+    /* 讓文字精準垂直置中 */
+}
+
+/* 畫面底部的操作說明 */
+.hint-text {
+    position: absolute;
+    bottom: 40px;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+    font-size: 15px;
+    color: white;
+}
+
+/* 用來隱藏元素的類別（由 JS 切換） */
+.hidden {
+    display: none;
+}

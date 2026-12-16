@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>手機陀螺儀互動</title>
+
+    <!-- 載入外部 CSS 樣式表 -->
+    <link rel="stylesheet" type="text/css" href="style.css" />
+
+    <!-- 載入 p5.js 函式庫 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
+</head>
+
+<body>
+
+    <!-- 畫面上的按鈕與提示文字 -->
+    <div class="ui-overlay">
+        <button id="start-btn" class="sensor-btn">點擊啟動手機傾斜與搖晃感測</button>
+        <p id="permission-prompt" class="prompt-text">請先點擊左上角按鈕允許感測器</p>
+        <p id="hint-text" class="hint-text hidden">傾斜手機控制方向｜用力搖一搖手機換顏色！</p>
+    </div>
+
+    <!-- 載入自己的 JS 程式 -->
+    <script src="script.js"></script>
+</body>
+
+</html>
