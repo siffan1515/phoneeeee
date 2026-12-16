@@ -1,20 +1,18 @@
-/* 網頁基本設定 */
 html,
 body {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    /* 隱藏捲軸，避免手機滑動畫面 */
-    background-color: #1e1e28;
-    /* 深色背景 */
-    font-family: sans-serif;
+    background-color: #0b2545;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 canvas {
     display: block;
 }
 
-/* 覆蓋在畫布上方的介面層 */
 .ui-overlay {
     position: fixed;
     top: 0;
@@ -22,30 +20,25 @@ canvas {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    /* 讓滑鼠與觸控可以穿透到下方的畫布 */
 }
 
-/* 左上角啟動按鈕 */
 .sensor-btn {
     position: absolute;
-    top: 20px;
-    left: 20px;
-    font-size: 16px;
-    padding: 10px 15px;
-    color: white;
-    background-color: #3a3a52;
-    border: 1px solid white;
-    border-radius: 8px;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    font-weight: bold;
+    padding: 14px 24px;
+    color: #0b2545;
+    background-color: #ffd166;
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     cursor: pointer;
     pointer-events: auto;
-    /* 按鈕本身要可以被點擊 */
 }
 
-.sensor-btn:hover {
-    background-color: #4c4c6b;
-}
-
-/* 畫面中央的授權提示文字 */
 .prompt-text {
     position: absolute;
     top: 50%;
@@ -53,25 +46,51 @@ canvas {
     width: 100%;
     margin: 0;
     text-align: center;
-    font-size: 18px;
-    color: white;
-    transform: translateY(-50%);
-    /* 讓文字精準垂直置中 */
+    font-size: 15px;
+    color: #a8dadc;
 }
 
-/* 畫面底部的操作說明 */
-.hint-text {
+.hud {
     position: absolute;
-    bottom: 40px;
+    top: 20px;
+    right: 20px;
+    background: rgba(11, 37, 69, 0.7);
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.status-text {
+    position: absolute;
+    bottom: 50px;
     left: 0;
     width: 100%;
     margin: 0;
     text-align: center;
-    font-size: 15px;
-    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
-/* 用來隱藏元素的類別（由 JS 切換） */
+.catch-result {
+    position: absolute;
+    top: 32%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.95);
+    color: #0b2545;
+    padding: 16px 28px;
+    border-radius: 16px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
 .hidden {
     display: none;
 }
